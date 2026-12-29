@@ -10,7 +10,29 @@ const ready = (async () => {
   ort.env.wasm.numThreads = self.crossOriginIsolated
     ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
   ort.env.wasm.proxy = false;
-  session = await ort.InferenceSession.create(MODEL_URL, {
+  // 流式下载模型+ORT wasm，按已知未压缩字节数报进度；wasm 预取进 HTTP 缓存供 ORT 复用
+  const FILES = [[MODEL_URL, 4888602], ['runtime/ort-wasm-simd-threaded.wasm', 14848852],
+                 ['runtime/ort-wasm-simd-threaded.mjs', 24738]];
+  const TOTAL = FILES.reduce((a, f) => a + f[1], 0);
+  let loaded = 0, modelBuf = null;
+  for (const [url, size] of FILES) {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(url + ' 下载失败 ' + resp.status);
+    const reader = resp.body.getReader(), chunks = [];
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      chunks.push(value); loaded += value.length;
+      postMessage({type: 'progress', pct: Math.min(99, Math.round(loaded / TOTAL * 100))});
+    }
+    if (url === MODEL_URL) {
+      const buf = new Uint8Array(loaded >= size ? chunks.reduce((a,c)=>a+c.length,0) : size);
+      let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
+      modelBuf = buf.buffer;
+    }
+  }
+  postMessage({type: 'progress', pct: 99});
+  session = await ort.InferenceSession.create(modelBuf, {
     executionProviders: ['wasm'],
     graphOptimizationLevel: 'all',
   });
