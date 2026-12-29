@@ -23,3 +23,7 @@ button:disabled{opacity:.45;cursor:default}
 audio{width:100%;margin:8px 0}
 .facts{margin-top:36px;line-height:1.8}
 .facts h2{font-size:18px}
+
+.loadbar{position:relative;height:22px;border-radius:8px;background:rgba(128,140,160,.25);overflow:hidden;margin:12px 0 4px}
+#loadfill{height:100%;width:0%;background:#1668dc;transition:width .15s}
+#loadpct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
