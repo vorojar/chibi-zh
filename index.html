@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>易哈佛本地朗读 · 端侧 TTS 演示</title>
+<title>易哈佛本地朗读 · maid-voice 新音色演示</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>易哈佛本地朗读</h1>
-  <p class="sub">几 MB 的小模型在你的浏览器里直接合成，不经过服务器。输入中文，点朗读。</p>
+  <h1>易哈佛本地朗读（新音色）</h1>
+  <p class="sub">约 4.9 MB 的 int4 小模型在你的浏览器里直接合成，不经过服务器。输入中文，点朗读。</p>
 
   <label for="text">要朗读的文字</label>
-  <textarea id="text" rows="6">糖尿病患者常出现多饮、多尿、体重下降等症状，需要及时就医检查。空腹血糖的正常范围，一般在三点九到六点一毫摩尔每升之间。如果两次测量都达到或超过七点零，就要高度警惕。</textarea>
+  <textarea id="text" rows="6">高血压是最常见的慢性病之一。很多患者早期没有明显症状，往往在体检时才发现血压升高。如果长期不控制，血压持续偏高会损伤血管，增加脑卒中和心肌梗死的风险。因此，确诊以后要按时服药，定期测量血压，同时保持低盐饮食，戒烟限酒，坚持适度运动。</textarea>
 
   <div class="row">
     <div class="group">
-      <label for="speed">语速 <span id="speedVal">0.95</span></label>
-      <input type="range" id="speed" min="0.7" max="1.4" step="0.05" value="0.95">
+      <label for="speed">语速 <span id="speedVal">0.88</span></label>
+      <input type="range" id="speed" min="0.60" max="1.30" step="0.01" value="0.88">
     </div>
   </div>
 
   <div class="row">
     <button id="speak" disabled>模型加载中…</button>
     <button id="stop" disabled>停止</button>
-    <a id="download" class="hidden" download="chibi-tts.wav">下载 wav</a>
+    <a id="download" class="hidden" download="maid-voice.wav">下载 wav</a>
   </div>
 
   <p id="status" class="status"></p>
@@ -33,15 +33,16 @@
   <section class="facts">
     <h2>这个页面里有什么</h2>
     <ul>
-      <li>模型权重约 2.8 MB（GGUF q4 量化，382 万参数，设计音色单音色），首次打开下载一次；整页约 3.1 MB。</li>
-      <li>中文前端约 60 KB：6763 个常用字读音 + 医学词表 + 211 条多音字覆盖，数字、单位自动转读法；英文缩写逐字母读，常见英文单词按词典近似读音读。</li>
-      <li>推理引擎 Rust 编译的 WASM（约 186 KB，SIMD），合成在 Web Worker 里跑不卡页面；合成全程在本地，断网也能读。</li>
-      <li>逐句合成、提前预取下几句、边合成边播放；长文请用标点分句。</li>
+      <li>模型权重约 4.89 MB（ONNX int4 + fp16 常量，新音色 ZH_M1），首次打开下载一次。</li>
+      <li>中文前端约 88 KB：6763 个常用字读音 + 211 条多音字覆盖 + 医学词表，输出声母 + 带调韵母共 218 个 token；数字、单位自动转读法，英文缩写逐字母读。</li>
+      <li>推理引擎 ONNX Runtime Web（WASM），合成在 Web Worker 里跑不卡页面；合成全程在本地，断网也能读（引擎与模型首次需下载）。</li>
+      <li>逐句合成、提前预取下几句、边合成边播放；长文请用标点分句。默认语速 0.88。</li>
     </ul>
   </section>
 </main>
-<script src="frontend-data.js?v=4"></script>
-<script src="frontend.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="frontend-data.js"></script>
+<script src="frontend.js"></script>
+<script src="maid-frontend.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

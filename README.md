@@ -1,55 +1,49 @@
-# chibi-zh — 几 MB 的中文端侧朗读模型
+# chibi-zh — 几 MB 的中文端侧 TTS / A few-megabyte on-device Mandarin TTS
 
 **在线演示 / Live demo: https://vorojar.github.io/chibi-zh/**
 
-一个能在浏览器里直接合成中文语音的小模型：整页约 3.1 MB，模型权重约 2.8 MB
-（GGUF q4 量化，382 万参数，设计音色单音色），合成全程在本地完成，不经过服务器，
-断网也能读。目标场景是医学文章朗读：数字、剂量、单位、英文缩写自动转成读法。
+浏览器本地合成，文本不离开设备。默认语速 **0.88**。
+Synthesis runs entirely in the browser; text never leaves the device. Default speed **0.88**.
 
-A few-megabyte Chinese text-to-speech model that runs entirely in the browser:
-about 3.1 MB for the whole page, 2.8 MB of GGUF q4 weights (3.82M parameters,
-single designed voice). Synthesis is fully on-device; no server is involved.
-Built for reading Chinese medical articles aloud, with number, dosage, unit,
-and English-abbreviation normalization.
+## 模型 / Model
 
-## 指标 / Metrics (192-channel model)
+- `model/voice-v1-int4-fp16c.onnx`：INT4 模型 4,888,602 B（约 4.89 MB），24 kHz，单音色男声（设计音色，非真人克隆）。
+- 整包传输口径约 **8.79 MB**（模型 + 前端 + 页面 + ONNX Runtime Web WASM，gzip）；模型+前端+页面 4.99 MB。
+- 中文前端约 88 KB：6,763 个常用字读音 + 211 条多音字覆盖 + 医学词表，输出声母 + 带调韵母共 218 token；数字、单位自动转读法，英文缩写逐字母读。
+- 速度：Node 单线程 WASM RTF 约 0.110（约 9 倍实时）；桌面 CPU 原生推理更快。
 
-- 参数 / Parameters: 3,817,963
-- 权重 / Weights: 2,760,224 bytes (GGUF q4); 整页包 / whole demo package: ~3.06 MB
-- 字错误率 / Character error rate: 0.96% (13-sample test set, ASR-scored)
-- 高频噪声 / High-frequency noise: −31.08 dB (median)
-- 速度 / Speed: ~13.7× real time (Node, SIMD WASM, shared cloud CPU; faster on phones/desktops)
-- 训练 / Training: distilled from Qwen3-TTS teacher audio, 19,344 screened sentences, 220,000 steps
+INT4 model, 4,888,602 bytes (~4.89 MB), 24 kHz, single designed male voice (not a clone of any real person). Total transfer size ~8.79 MB gzipped including the ONNX Runtime Web WASM runtime. The ~88 KB Chinese frontend maps 6,763 characters plus 211 polyphone overrides and a medical lexicon to 218 initial + toned-final tokens.
 
-已知局限：源-滤波激励仍有可闻的电音（周期性过强，CPP 高于教师），
-英文单词为中文音节近似读音。详见论文。
+## 指标 / Metrics（paragraph / daily 测试文本）
 
-Known limitation: the source-filter excitation still has audible electric buzz
-(excess periodicity, CPP above the teacher); English words use approximate
-Chinese-syllable readings. See the paper for the failure analysis.
+| 指标 Metric | paragraph | daily |
+|---|---:|---:|
+| CPP（越高越纯） | 0.300 | 0.290 |
+| NSDF rho | 0.815 | 0.757 |
+| 高频噪声 HF noise | −33.3 dB | −33.6 dB |
+| CER（SenseVoice 转写） | 0.96% | 1.74% |
 
-## 论文 / Paper
+## 训练 / Training
 
-A Few-Megabyte Chinese Text-to-Speech Model for On-Device Medical Article Reading
-— https://www.alphaxiv.org/abs/2612.chibi-zh-few-megabyte-chinese-tts
+在 tiny-voca-zh 基座（ZH_M1 槽位）上，用 Qwen3-TTS 设计音色教师合成的 1,176 句微调 4,500 步。音色为文本描述生成的设计音色，不含任何真人录音或克隆权重。
 
-## 来源与致谢 / Credits
+Fine-tuned for 4,500 steps on 1,176 sentences synthesized by a Qwen3-TTS designed-voice teacher, starting from the tiny-voca-zh base (ZH_M1 slot). The voice is designed from a text description; no real-person recording or cloned-voice weights are included.
 
-本项目 fork 自 Simulacra Inc. 的日语 chibi-tts 与 chibi-runtime
-（https://github.com/simulacra-inc/chibi-tts ，Apache-2.0），
-中文前端、声调建模、训练数据与模型权重为本项目新增。教师模型为 Qwen3-TTS。
+## 许可与归属 / License & attribution
 
-Forked from Simulacra Inc.'s Japanese chibi-tts and chibi-runtime
-(Apache-2.0). The Chinese front-end, tone modeling, training data, and
-weights are new. Teacher model: Qwen3-TTS.
+Apache-2.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。上游：
 
-## AI 披露 / AI disclosure
+- [tiny-voca-zh](https://github.com/xiaoliukuailiu/tiny-voca-zh)（Apache-2.0）基座与训练路线
+- [uezo/maid-k2-3481-tiny-voca](https://huggingface.co/uezo/maid-k2-3481-tiny-voca)（Apache-2.0）微调先例
+- [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)（Apache-2.0）教师音色合成
+- [ONNX Runtime Web](https://github.com/microsoft/onnxruntime)（MIT）浏览器运行时
 
-实验与写作由 AI agent（Muse）在作者指导下完成，作者对内容负全责。
+## 本地运行 / Run locally
 
-Experiments and writing were carried out with an AI agent (Muse) under the
-author's direction; the author takes full responsibility for the content.
+任意静态服务器托管本目录即可，例如 `python3 -m http.server` 后打开页面。
+Serve this directory with any static file server, e.g. `python3 -m http.server`.
 
-## License
+## 已知限制 / Limitations
 
-Apache-2.0. See [LICENSE](LICENSE).
+单音色、无情感控制；英文整词为近似读音（缩写逐字母读）；多音字长尾仍可能读错。
+Single voice, no emotion control; full English words are approximated (abbreviations are spelled out); rare polyphones may still be misread.

@@ -1,0 +1,13 @@
+chibi-zh
+Copyright 2026 Longjie Wu
+
+Licensed under the Apache License, Version 2.0.
+
+This product includes software and model weights derived from:
+- tiny-voca-zh (https://github.com/xiaoliukuailiu/tiny-voca-zh), Apache-2.0
+- uezo/maid-k2-3481-tiny-voca (https://huggingface.co/uezo/maid-k2-3481-tiny-voca), Apache-2.0
+- Qwen3-TTS (https://github.com/QwenLM/Qwen3-TTS), Apache-2.0 — teacher voice synthesis
+- ONNX Runtime Web (https://github.com/microsoft/onnxruntime), MIT — browser runtime in runtime/
+
+The voice is a designed voice generated from a text description.
+No real-person voice recording or cloned-voice weights are included.
