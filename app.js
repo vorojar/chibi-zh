@@ -11,7 +11,14 @@ const t0 = performance.now();
 worker = new Worker('worker.js');
 worker.onmessage = e => {
   const m = e.data;
-  if (m.type === 'ready') {
+  if (m.type === 'progress') {
+    $('loadfill').style.width = m.pct + '%';
+    $('loadpct').textContent = `模型加载中 ${m.pct}%`;
+    $('speak').textContent = `模型加载中 ${m.pct}%`;
+  } else if (m.type === 'ready') {
+    $('loadfill').style.width = '100%';
+    $('loadpct').textContent = '模型已加载 100%';
+    setTimeout(() => $('loadbar').classList.add('hidden'), 800);
     workerReady = true;
     $('speak').disabled = false;
     $('speak').textContent = '朗读';
